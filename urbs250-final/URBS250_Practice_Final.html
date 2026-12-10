@@ -1,0 +1,207 @@
+<title>URBS 250 practice final</title>
+<meta name="claude:search" content="An interactive 50-question multiple-choice practice exam for an urban studies representation-methods course. You click A, B, C or D for each question, check answers one at a time or all at the end, and see a score with explanations and a breakdown by topic. It looks like a clean printed exam paper with a bubble answer sheet at the top that fills in as you go. Also known as a quiz, mock exam, practice test or study drill.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool
+   IDEA a printed exam paper with a bubble answer sheet, like a scantron
+   PICTURE the 50-bubble answer sheet at the top, filling in and turning green/red as you answer
+   COLOUR white paper, near-black ink, pencil blue for picks, green right, red wrong
+   TYPE Archivo 800 display + Inter text
+   LAYOUT laptop: title and score across the top, answer sheet full width, then questions in one readable column; phone: title, sheet, questions, sticky bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--paper:light-dark(#f6f7f9,#1b1e22);--ink:light-dark(#111418,#eceef1);--mute:light-dark(#5a626d,#a3abb5);--line:light-dark(#d9dde3,#33383f);--pick:light-dark(#1f4fd6,#7aa2ff);--ok:light-dark(#0a7d44,#45c987);--bad:light-dark(#c62a1f,#ff7a70);--okbg:light-dark(#e6f5ec,#13301f);--badbg:light-dark(#fbe9e7,#3a1a18)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Archivo,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.lede{margin:0;color:var(--mute);max-width:62ch}
+.score{text-align:right}
+.score b{display:block;font:800 clamp(40px,6vw,64px)/1 Archivo,Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.score span{color:var(--mute);font-size:14px}
+.sheet{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bubbles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px}
+.bub{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:4px 0;color:var(--mute);font:600 12px Inter,sans-serif;cursor:pointer}
+.bub i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 13px Inter,sans-serif;font-style:normal}
+.bub.ans i{border-color:var(--pick);background:var(--pick);color:#fff}
+.bub.ok i{border-color:var(--ok);background:var(--ok);color:#fff}
+.bub.bad i{border-color:var(--bad);background:var(--bad);color:#fff}
+.bub:focus-visible i{outline:3px solid var(--pick);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg)}
+.seg button{border:0;background:none;color:var(--ink);font:500 14px Inter,sans-serif;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px Inter,sans-serif;padding:10px 18px;border-radius:8px;cursor:pointer;min-height:44px}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+main .wrap{max-width:760px}
+.topic{font:600 13px Inter,sans-serif;color:var(--mute);margin:34px 0 8px}
+.q{border-top:1px solid var(--line);padding:18px 0 20px;scroll-margin-top:16px}
+.q h3{font:600 16.5px/1.45 Inter,sans-serif;margin:0 0 12px}
+.q h3 em{font-style:normal;color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font:400 15.5px/1.45 Inter,sans-serif;cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--mute)}
+.opt b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mute);font:700 13px Inter,sans-serif}
+.opt.sel{border-color:var(--pick);box-shadow:inset 0 0 0 1px var(--pick)}
+.opt.sel b{background:var(--pick);border-color:var(--pick);color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right b{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong b{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.exp{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--ok);background:var(--paper);font-size:15px}
+.exp.no{border-left-color:var(--bad)}
+.exp strong{margin-right:4px}
+.result{border:1px solid var(--line);border-radius:12px;padding:20px;margin:26px 0 8px;background:var(--paper)}
+.result h2{font:800 28px/1.1 Archivo,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) max-content;gap:12px;align-items:center;font-size:14px}
+.track{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.track span{display:block;height:100%;background:var(--ok)}
+.row .n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:760px}
+.bar p{margin:0;font-size:14px;color:var(--mute)}
+.bar p b{color:var(--ink);font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute);margin:28px 0 0}
+@media(max-width:600px){header .wrap{grid-template-columns:1fr}.score{text-align:left}.bubbles{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.bub i{width:26px;height:26px;font-size:11px;border-width:1.5px}.bub{font-size:10px}.row{grid-template-columns:minmax(0,1fr) max-content}.row .track{grid-column:1/-1;order:3}}
+</style>
+
+<header class="band"><div class="wrap">
+  <div>
+    <h1>URBS 250 practice final</h1>
+    <p class="lede">50 multiple-choice questions on Representation Methods in Urban Studies, weighted toward zoning, density, GIS, environmental analysis and drawing types. Pick A, B, C or D for each one.</p>
+  </div>
+  <div class="score"><b id="scoreBig">0/50</b><span id="scoreSub">answered</span></div>
+</div></header>
+
+<section class="band sheet"><div class="wrap">
+  <div class="bubbles" id="bubbles" aria-label="Answer sheet"></div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="When to check answers">
+      <button id="modeNow" aria-pressed="true">Check each answer</button>
+      <button id="modeEnd" aria-pressed="false">Check at the end</button>
+    </div>
+    <button class="btn ghost" id="reset">Start over</button>
+  </div>
+</div></section>
+
+<main class="band"><div class="wrap">
+  <div id="result"></div>
+  <div id="qs"></div>
+  <p class="note">Practice questions written from the URBS 250 final-exam notes and the Lab 3 study guide. Not an official university exam.</p>
+</div></main>
+
+<div class="bar"><div class="wrap">
+  <p><b id="cnt">0</b> of 50 answered</p>
+  <button class="btn" id="submit">Submit and see score</button>
+</div></div>
+
+<script>
+{
+const Q = [{"q": "Which map type is drawn on paper or a screen, can be viewed by more than one person, and is usually an accurate, mostly objective representation of real space?", "o": ["A mental map", "A bubble diagram", "A mind map", "A tangible map"], "a": 3, "e": "Tangible maps show the same information to every viewer and are usually accurate; mental maps are subjective and individual."}, {"q": "Which of the following is NOT one of the basic map elements listed in the course?", "o": ["Source", "Date", "Building permit number", "Thematic information"], "a": 2, "e": "The basic elements are title and subtitle, legend, scale, north arrow, date, source, geographic information and thematic information."}, {"q": "In Lynch's imageability elements, a major intersection, public square or transit station where people gather and make route decisions is a:", "o": ["Node", "Path", "Edge", "District"], "a": 0, "e": "Nodes are strategic focal points where people gather, make decisions or connect with other routes."}, {"q": "A railway line or highway that separates one area from another, acting as a barrier or a transition zone, is a Lynch:", "o": ["Landmark", "Path", "Node", "Edge"], "a": 3, "e": "Edges are boundaries separating one area from another; they can be barriers or transition zones."}, {"q": "Which street class provides high access, short trips and low speed?", "o": ["Principal arterial", "Minor arterial", "Local street", "Collector street"], "a": 2, "e": "Local streets give high access, short trips and low speed; arterials give long trips, high speed and high mobility."}, {"q": "Which of the following is one of the Five C's of good connections?", "o": ["Coverage", "Convivial", "Concentric", "Corridor"], "a": 1, "e": "The Five C's are connection, convenience, convivial, comfortable and conspicuousness."}, {"q": "A woonerf is best described as:", "o": ["A street for living, shared by people and slow-moving vehicles", "A cul-de-sac reserved for parking", "A principal arterial with reserved bus lanes", "A pedestrian tunnel under a highway"], "a": 0, "e": "A woonerf is a 'street for living' that prioritizes people over cars."}, {"q": "On the Lab 3 street hierarchy map, which colour is used for a minor arterial?", "o": ["Red", "Yellow", "Blue", "Orange"], "a": 3, "e": "The lab colour code is principal arterial red, minor arterial orange, collector yellow and local street blue."}, {"q": "A study site has 12 nodes and 30 links. What is its street connectivity ratio?", "o": ["0.4", "2.5", "18", "42"], "a": 1, "e": "Connectivity = links / nodes = 30 / 12 = 2.5. A higher ratio means more route choices."}, {"q": "A site has block N/S lengths of 130 m and 110 m and block E/W lengths of 70 m and 50 m. What is the average block length?", "o": ["60 m", "70 m", "90 m", "120 m"], "a": 2, "e": "Average block length = (130 + 110 + 70 + 50) / 4 = 360 / 4 = 90 m."}, {"q": "According to the block size and permeability comparison from the lab, which block size gives the highest permeability for walking?", "o": ["150 m", "100 m", "65 m", "35 m"], "a": 3, "e": "Smaller blocks create more intersections and more route choices, so 35 m blocks are the most permeable."}, {"q": "On the 1:3,000 site map, a block measures 3.5 cm. What is its real length?", "o": ["10.5 m", "85.7 m", "105 m", "1,050 m"], "a": 2, "e": "3.5 cm x 3,000 = 10,500 cm = 105 m."}, {"q": "That same 105 m block is redrawn at 1:2,000 for the assignment. How long is it on the new drawing?", "o": ["2.1 cm", "3.5 cm", "5.25 cm", "7.0 cm"], "a": 2, "e": "105 m = 10,500 cm; 10,500 / 2,000 = 5.25 cm. Drawings get 1.5 times larger; real lengths do not change."}, {"q": "Which statement is an objective rather than a goal?", "o": ["Increase public transit use by 10% over the next year", "Make the downtown more vibrant", "Improve the quality of life of residents", "Create a greener city"], "a": 0, "e": "An objective is a measurable advancement of a goal; the other three are general statements about a desired future."}, {"q": "The two main types of plans discussed in the course are:", "o": ["Zoning and subdivision", "Master and site", "Formal and functional", "Comprehensive and strategic"], "a": 3, "e": "The course contrasts comprehensive plans with strategic plans."}, {"q": "In the nine-step planning process, which step comes immediately after 'State goals, objectives and priorities'?", "o": ["Prepare plans", "Identify issues and options", "Collect and interpret data", "Evaluate impacts of plans and programs"], "a": 2, "e": "The order is: identify issues and options, state goals, collect and interpret data, then prepare plans."}, {"q": "A building with shops on the ground floor and apartments on the floors above is an example of:", "o": ["Horizontal mixed use", "Vertical mixed use", "Single-use zoning", "A transition"], "a": 1, "e": "Vertical mixed use places different activities on different floors of the same building."}, {"q": "The distance from the property line to the building is called the:", "o": ["Coverage", "Floor area ratio", "Right-of-way", "Setback"], "a": 3, "e": "A setback (front, back, left or right) is the distance from the property line to the building, also called a yard."}, {"q": "Floor area ratio (FAR) is calculated as:", "o": ["Gross floor area / lot area", "Lot area / gross floor area", "Building footprint / lot area", "Dwelling units / hectare"], "a": 0, "e": "FAR (or floor space ratio) = gross floor area / lot area."}, {"q": "A lot measures 25 m x 40 m and the zoning allows an FAR of 3. What is the maximum gross floor area?", "o": ["300 m²", "1,000 m²", "3,000 m²", "3,333 m²"], "a": 2, "e": "Lot area = 25 x 40 = 1,000 m²; maximum GFA = 3 x 1,000 = 3,000 m²."}, {"q": "The same 25 m x 40 m lot has a maximum coverage of 60%. What is the largest building footprint allowed?", "o": ["60 m²", "400 m²", "600 m²", "1,600 m²"], "a": 2, "e": "Footprint = coverage x lot area = 0.6 x 1,000 = 600 m²."}, {"q": "A lot allows an FAR of 3 and a maximum coverage of 25%. If the building uses the full FAR on the largest footprint, how many floors will it have?", "o": ["3", "4", "9", "12"], "a": 3, "e": "Number of floors = FAR / coverage = 3 / 0.25 = 12."}, {"q": "Which two zoning controls combine to limit the possible FAR of a building?", "o": ["Height and coverage", "Setback and parking", "Density and land value", "Orientation and entry"], "a": 0, "e": "Height and coverage together control the possible FAR."}, {"q": "Which residential building type describes a row of houses that share side walls?", "o": ["Single-family detached", "Multifamily high-rise", "Single-family attached", "Multifamily mid-rise"], "a": 2, "e": "Single-family attached houses (row houses) share walls with their neighbours."}, {"q": "In the planning and design steps, a SWOC analysis belongs to which step?", "o": ["Code delineations", "Programming", "Final platting", "Opportunities and constraints"], "a": 3, "e": "Opportunities and constraints (SWOC) comes after code delineations and programming."}, {"q": "Which of the following is one of the course's best practice principles for development?", "o": ["Maximizing surface parking", "Transit-oriented development", "Single-use zoning", "Ignoring regional vernacular"], "a": 1, "e": "The best practice principles include regional vernacular, mixed use, TOD, conservation, open space design, stormwater management and green buildings."}, {"q": "Which source gives the lot size, lot value, building value and previous assessment of a Montreal property?", "o": ["The property assessment roll", "The census", "The zoning by-law", "A Lynchian map"], "a": 0, "e": "The City of Montreal's property assessment roll lists these values for each property."}, {"q": "Residential density is calculated as:", "o": ["Population / land area", "Gross floor area / lot area", "Dwelling units / land area", "Building footprint / lot area"], "a": 2, "e": "Residential density = dwelling units / land area; population / land area is population density."}, {"q": "A 4 ha neighbourhood has 2,400 residents. What is its population density?", "o": ["60 people/ha", "600 people/ha", "960 people/ha", "9,600 people/ha"], "a": 1, "e": "Population density = 2,400 / 4 = 600 people per hectare."}, {"q": "A 5 ha study area has 180 dwelling units on 3 ha of land designated for residential use. What is the net residential density?", "o": ["36 units/ha", "60 units/ha", "90 units/ha", "540 units/ha"], "a": 1, "e": "Net residential density uses only residential land: 180 / 3 = 60 units/ha."}, {"q": "Using the same 5 ha study area with 180 dwelling units, what is the gross density?", "o": ["36 units/ha", "60 units/ha", "72 units/ha", "900 units/ha"], "a": 0, "e": "Gross density uses the entire study area, including roads and parks: 180 / 5 = 36 units/ha."}, {"q": "GIS is best defined as:", "o": ["A hand-drawn map of a person's perception of space", "A satellite operated by Statistics Canada", "A zoning formula used to calculate FAR", "A computer-based system to collect, store, manage, analyse and display geographic information"], "a": 3, "e": "A geographical information system is a computer-based system for geographic information."}, {"q": "Using GIS to identify flood zones and areas with limited vegetation is an application in:", "o": ["Housing planning", "Environmental planning", "Social analysis", "Transportation planning"], "a": 1, "e": "Flood zones and vegetation cover are environmental planning questions."}, {"q": "Which of the following is an example of qualitative urban data?", "o": ["Dwelling units per hectare", "Average household income", "Hourly traffic counts", "Residents' interview comments about feeling safe at night"], "a": 3, "e": "Qualitative data describes opinions, perceptions and experiences; the others are numerical (quantitative)."}, {"q": "Using GIS to decide where new schools and hospitals are needed is an application in:", "o": ["Infrastructure planning", "Environmental planning", "Housing planning", "Transportation planning"], "a": 0, "e": "Determining where new schools, hospitals or services are needed is infrastructure planning."}, {"q": "The Montreal metropolitan area, organized around the jobs and services of its central city, is an example of a:", "o": ["Functional region", "Formal region", "Perceptual region", "Historic district"], "a": 0, "e": "A functional region is organized around a central activity or function."}, {"q": "Which type of neighbourhood is defined by lower density, more detached houses and greater car dependency?", "o": ["Urban", "Historic", "Mixed-use", "Suburban"], "a": 3, "e": "Suburban neighbourhoods have lower density, more detached houses and more car dependency."}, {"q": "Which of the following is one of the five factors used to identify a historical district?", "o": ["Average rent", "Architectural significance", "Number of parking spaces", "Traffic volume"], "a": 1, "e": "The five factors are historical, architectural, cultural and physical significance, plus urban context."}, {"q": "A gradual change from high-rise buildings to low-rise housing is called:", "o": ["An edge", "A centre", "Character", "A transition"], "a": 3, "e": "A transition is a gradual change between different urban areas."}, {"q": "The 8-80 perspective means designing cities that:", "o": ["Limit buildings to between 8 and 80 m in height", "Are safe and accessible for both an 8-year-old and an 80-year-old", "Have between 8 and 80 dwellings per hectare", "Give 80% of street space to cars"], "a": 1, "e": "An 8-80 city works for everyone, from an 8-year-old to an 80-year-old."}, {"q": "In movement assessment, permeability refers to:", "o": ["How much water the soil can absorb", "The percentage of a lot covered by buildings", "How easily people can move through an area using different routes", "The number of land uses in one building"], "a": 2, "e": "Permeability is how easily people can move through an area using different routes."}, {"q": "Which of the following is NOT a feature of a walkable neighbourhood listed in the course?", "o": ["Safe pedestrian crossings", "Wide, high-speed multilane roads", "Low vehicle speeds", "Benches and resting areas"], "a": 1, "e": "Walkable neighbourhoods have low vehicle speeds; wide, fast roads work against walking."}, {"q": "In Montreal, which building orientation generally receives the most direct sunlight?", "o": ["South-facing", "North-facing", "East-facing, in winter only", "Orientation makes no difference"], "a": 0, "e": "In Montreal, south-facing buildings generally receive more direct sunlight than north-facing ones."}, {"q": "Replacing a parking lot's asphalt with permeable pavers mainly helps to:", "o": ["Increase surface runoff", "Increase wind speed at street level", "Strengthen the urban heat island effect", "Let water infiltrate the ground and reduce runoff"], "a": 3, "e": "Permeable surfaces let water infiltrate the ground; impermeable surfaces increase runoff."}, {"q": "Tall buildings can make streets uncomfortable for pedestrians mainly because they:", "o": ["Increase soil contamination", "Redirect wind down toward street level", "Block ecological corridors underground", "Reduce stormwater"], "a": 1, "e": "Tall buildings can redirect wind toward street level; trees, setbacks and building design reduce this."}, {"q": "Which of the following is a solution to the urban heat island effect given in the course?", "o": ["Adding more asphalt parking", "Replacing trees with paving", "Installing green roofs", "Using dark, heat-absorbing materials"], "a": 2, "e": "Solutions include planting trees, more green space, green roofs and reflective materials."}, {"q": "An ecological corridor is best described as:", "o": ["A highway lined with trees", "A link between natural habitats that lets wildlife move between them", "A bike path marked in orange", "A zone where building heights are limited"], "a": 1, "e": "Ecological corridors connect natural habitats so wildlife can move between them."}, {"q": "Which drawing shows building footprints as solid black and streets and open spaces as white?", "o": ["A building figure-ground", "An axonometric", "An elevation", "A concept map"], "a": 0, "e": "A building figure-ground shows built mass (black) against open space (white)."}, {"q": "Which drawing gives a three-dimensional view from above in which parallel lines stay parallel and lengths stay measurable along the axes?", "o": ["An axonometric", "A perspective", "A figure-ground", "A section"], "a": 0, "e": "Axonometric views keep parallel lines parallel and stay to scale along the axes; perspectives use vanishing points."}, {"q": "On the Lab 3 land use map using the adjusted APA colour code, which colour represents residential land use?", "o": ["Red", "Blue", "Yellow", "Orange"], "a": 2, "e": "In the adjusted APA code, residential is yellow, commercial red, institutional blue and mixed use orange."}];
+const TOPICS = [[1,4,'Mapping and Lynch'],[5,13,'Streets, hierarchy and measurements'],[14,16,'Plans'],[17,27,'Building types and zoning'],[28,31,'Density'],[32,35,'Urban data and GIS'],[36,39,'Regions, neighbourhoods and districts'],[40,42,'Walkability and movement'],[43,47,'Environmental analysis'],[48,50,'Drawing types']];
+const topicOf = n => TOPICS.find(t => n >= t[0] && n <= t[1]);
+const L = 'ABCD';
+const KEY = 'urbs250-practice-final-v1';
+let st = {mode: 'now', ans: {}, done: false};
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.ans) st = Object.assign(st, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const revealed = i => st.done || (st.mode === 'now' && st.ans[i] != null);
+
+function buildSheet() {
+  const b = $('bubbles'); b.innerHTML = '';
+  Q.forEach((q, i) => {
+    const btn = el('button', 'bub'); btn.id = 'bub' + i; btn.setAttribute('aria-label', 'Question ' + (i + 1));
+    const dot = el('i', null, ''); btn.append(dot, el('span', null, String(i + 1)));
+    btn.onclick = () => document.getElementById('q' + i).scrollIntoView({behavior: 'smooth', block: 'start'});
+    b.append(btn);
+  });
+}
+function buildQs() {
+  const box = $('qs'); box.innerHTML = '';
+  Q.forEach((q, i) => {
+    const t = topicOf(i + 1);
+    if (t[0] === i + 1) box.append(el('h2', 'topic', t[2] + ' · questions ' + t[0] + '–' + t[1]));
+    const art = el('article', 'q'); art.id = 'q' + i;
+    const h = el('h3'); h.append(el('em', null, (i + 1) + '.'), document.createTextNode(q.q)); art.append(h);
+    const opts = el('div', 'opts');
+    q.o.forEach((o, k) => {
+      const b = el('button', 'opt'); b.id = 'q' + i + 'o' + k;
+      b.append(el('b', null, L[k]), el('span', null, o));
+      b.onclick = () => pick(i, k);
+      opts.append(b);
+    });
+    art.append(opts, el('div', 'expbox'));
+    box.append(art);
+  });
+}
+function pick(i, k) {
+  if (revealed(i)) return;
+  st.ans[i] = k; save(); render();
+}
+function render() {
+  let answered = 0, correct = 0;
+  Q.forEach((q, i) => {
+    const a = st.ans[i], show = revealed(i);
+    if (a != null) answered++;
+    if (a === q.a) correct++;
+    q.o.forEach((o, k) => {
+      const b = document.getElementById('q' + i + 'o' + k);
+      b.className = 'opt' + (a === k && !show ? ' sel' : '') + (show && k === q.a ? ' right' : '') + (show && a === k && k !== q.a ? ' wrong' : '');
+      b.disabled = show;
+    });
+    const eb = document.querySelector('#q' + i + ' .expbox'); eb.innerHTML = '';
+    if (show) {
+      const ok = a === q.a;
+      const p = el('p', 'exp' + (ok ? '' : ' no'));
+      p.append(el('strong', null, a == null ? 'Not answered. Answer: ' + L[q.a] + '.' : ok ? 'Correct.' : 'Answer: ' + L[q.a] + '.'), document.createTextNode(q.e));
+      eb.append(p);
+    }
+    const bub = document.getElementById('bub' + i), dot = bub.querySelector('i');
+    bub.className = 'bub' + (show ? (a === q.a ? ' ok' : (a != null || st.done) ? ' bad' : '') : (a != null ? ' ans' : ''));
+    dot.textContent = a != null ? L[a] : '';
+  });
+  $('cnt').textContent = answered;
+  const checked = Q.filter((q, i) => revealed(i) && st.ans[i] != null).length;
+  if (st.done) { $('scoreBig').textContent = correct + '/50'; $('scoreSub').textContent = Math.round(correct * 2) + '% correct'; }
+  else if (st.mode === 'now') { $('scoreBig').textContent = correct + '/' + checked; $('scoreSub').textContent = 'correct so far, ' + answered + ' of 50 answered'; }
+  else { $('scoreBig').textContent = answered + '/50'; $('scoreSub').textContent = 'answered'; }
+  $('modeNow').setAttribute('aria-pressed', st.mode === 'now'); $('modeEnd').setAttribute('aria-pressed', st.mode === 'end');
+  $('submit').disabled = st.done;
+  $('submit').textContent = st.done ? 'Submitted' : 'Submit and see score';
+  renderResult(correct);
+}
+function renderResult(correct) {
+  const r = $('result'); r.innerHTML = '';
+  if (!st.done) return;
+  const box = el('div', 'result');
+  box.append(el('h2', null, 'You scored ' + correct + ' out of 50 (' + Math.round(correct * 2) + '%)'));
+  const rows = el('div', 'rows');
+  TOPICS.forEach(([a, b, name]) => {
+    let n = 0, c = 0; for (let i = a - 1; i < b; i++) { n++; if (st.ans[i] === Q[i].a) c++; }
+    const row = el('div', 'row'); const tr = el('div', 'track'); const s = el('span'); s.style.width = (c / n * 100) + '%'; tr.append(s);
+    row.append(el('span', null, name), tr, el('span', 'n', c + ' / ' + n)); rows.append(row);
+  });
+  box.append(rows, el('p', 'note', 'Scroll down to review each question; wrong answers are marked in red with the correct answer and why.'));
+  r.append(box);
+}
+$('modeNow').onclick = () => { if (st.done) return; st.mode = 'now'; save(); render(); };
+$('modeEnd').onclick = () => { if (st.done) return; st.mode = 'end'; save(); render(); };
+$('submit').onclick = () => { st.done = true; save(); render(); $('result').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+let armed = false;
+$('reset').onclick = () => {
+  const b = $('reset');
+  if (!armed) { armed = true; b.textContent = 'Tap again to clear answers'; setTimeout(() => { armed = false; b.textContent = 'Start over'; }, 3000); return; }
+  armed = false; b.textContent = 'Start over'; st = {mode: st.mode, ans: {}, done: false}; save(); render(); window.scrollTo({top: 0, behavior: 'smooth'});
+};
+buildSheet(); buildQs(); render();
+}
+</script>
